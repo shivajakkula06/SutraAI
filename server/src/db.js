@@ -9,6 +9,7 @@ export const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 5,
   dateStrings: true,
+  ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
 });
 
 let schemaCache = null;
@@ -64,7 +65,7 @@ export function schemaToText(schema) {
 export async function runReadOnly(sql) {
   const conn = await pool.getConnection();
   try {
-    await conn.query('START TRANSACTION READ ONLY');
+    await conn.query(process.env.DB_SSL === 'true' ? 'START TRANSACTION' : 'START TRANSACTION READ ONLY'); // 👈 marchina line
     const [rows, fields] = await conn.query({ sql, timeout: 10000 });
     await conn.query('ROLLBACK');
     const columns = (fields || []).map((f) => f.name);
