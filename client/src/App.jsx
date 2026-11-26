@@ -10,7 +10,9 @@ const EXAMPLES = [
 ];
 
 async function api(path, options) {
-  const res = await fetch(path, {
+  const API_URL = "https://sutraai-backend.onrender.com";
+
+  const res = await fetch(`${API_URL}${path}`, {
     headers: { "Content-Type": "application/json" },
     ...options,
   });
